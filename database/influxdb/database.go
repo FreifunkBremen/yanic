@@ -42,10 +42,22 @@ func (c Config) Database() string {
 	return c["database"].(string)
 }
 func (c Config) Username() string {
-	return c["username"].(string)
+	if val, ok := c["username"]; ok {
+		return val.(string)
+	}
+	return ""
 }
 func (c Config) Password() string {
-	return c["password"].(string)
+	// If the password_file option is set and not empty, read the password from the file
+	if val, ok := c["password_file"]; ok {
+		if val.(string) != "" {
+			return database.LoadCredentialFromFile(val.(string))
+		}
+	}
+	if val, ok := c["password"]; ok {
+		return val.(string)
+	}
+	return ""
 }
 func (c Config) InsecureSkipVerify() bool {
 	if d, ok := c["insecure_skip_verify"]; ok {
